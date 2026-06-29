@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Smart Farming Robo Planner - Premium Control Dashboard</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome for sleek modern icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Main Style sheet -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="glass-bg-glow"></div>
+    <div class="app-container">
+        <!-- Dashboard Header -->
+        <header class="app-header">
+            <div class="header-logo">
+                <i class="fa-solid fa-seedling logo-icon"></i>
+                <div class="logo-text">
+                    <h1>AI Smart Farming</h1>
+                    <span>Robo Planner & Agricultural Optimizer</span>
+                </div>
+            </div>
+            <div class="header-status">
+                <div class="status-indicator online"></div>
+                <span>Autonomous System Online</span>
+            </div>
+        </header>
+
+        <!-- Main Workspace Grid -->
+        <main class="dashboard-grid">
+            
+            <!-- Left Side Control Panel (Algorithms Selection) -->
+            <section class="control-panel glass-card">
+                <div class="card-header">
+                    <i class="fa-solid fa-compass-drafting header-icon"></i>
+                    <h2>Execution Engines</h2>
+                </div>
+                <p class="section-desc">Select an algorithm to compute the navigation path and deploy the autonomous farming agent.</p>
+                
+                <div class="algorithm-buttons">
+                    <button class="algo-btn" id="btn-bfs" onclick="runAlgorithm('bfs')">
+                        <span class="btn-indicator"></span>
+                        <i class="fa-solid fa-network-wired"></i>
+                        <span>BFS (Simple Coverage)</span>
+                    </button>
+                    <button class="algo-btn" id="btn-ucs" onclick="runAlgorithm('ucs')">
+                        <span class="btn-indicator"></span>
+                        <i class="fa-solid fa-route"></i>
+                        <span>UCS (Cost-Based Path)</span>
+                    </button>
+                    <button class="algo-btn" id="btn-a_star" onclick="runAlgorithm('a_star')">
+                        <span class="btn-indicator"></span>
+                        <i class="fa-solid fa-wand-magic-sparkles"></i>
+                        <span>A* Search (Heuristics)</span>
+                    </button>
+                    <button class="algo-btn" id="btn-ida_star" onclick="runAlgorithm('ida_star')">
+                        <span class="btn-indicator"></span>
+                        <i class="fa-solid fa-memory"></i>
+                        <span>IDA* (Memory-Bounded)</span>
+                    </button>
+                    <button class="algo-btn" id="btn-csp" onclick="runAlgorithm('csp')">
+                        <span class="btn-indicator"></span>
+                        <i class="fa-solid fa-puzzle-piece"></i>
+                        <span>CSP Backtracking</span>
+                    </button>
+                    <button class="algo-btn" id="btn-local_search" onclick="runAlgorithm('local_search')">
+                        <span class="btn-indicator"></span>
+                        <i class="fa-solid fa-arrows-spin"></i>
+                        <span>Local Search (Conflicts)</span>
+                    </button>
+                    <button class="algo-btn" id="btn-sat" onclick="runAlgorithm('sat')">
+                        <span class="btn-indicator"></span>
+                        <i class="fa-solid fa-diagram-project"></i>
+                        <span>SAT-Based Reasoning</span>
+                    </button>
+                    <button class="algo-btn" id="btn-minimax" onclick="runAlgorithm('minimax')">
+                        <span class="btn-indicator"></span>
+                        <i class="fa-solid fa-shield-halved"></i>
+                        <span>Minimax + Alpha-Beta</span>
+                    </button>
+                    <button class="algo-btn" id="btn-expectimax" onclick="runAlgorithm('expectimax')">
+                        <span class="btn-indicator"></span>
+                        <i class="fa-solid fa-dice"></i>
+                        <span>Expectimax (Uncertainty)</span>
+                    </button>
+                    <button class="algo-btn" id="btn-policy" onclick="runAlgorithm('policy')">
+                        <span class="btn-indicator"></span>
+                        <i class="fa-solid fa-object-group"></i>
+                        <span>Policy Selection</span>
+                    </button>
+                </div>
+                
+                <!-- Search Performance Card -->
+                <div class="search-metrics glass-subcard">
+                    <div class="subcard-header">
+                        <i class="fa-solid fa-gauge-high"></i>
+                        <h3>Solver Diagnostics</h3>
+                    </div>
+                    <div class="metric-row">
+                        <span class="metric-lbl">Chosen Solver:</span>
+                        <span class="metric-val text-neon" id="diag-name">None Selected</span>
+                    </div>
+                    <div class="metric-row">
+                        <span class="metric-lbl">Node Expansions:</span>
+                        <span class="metric-val" id="diag-expansions">--</span>
+                    </div>
+                    <div class="metric-row">
+                        <span class="metric-lbl">Solver Runtime:</span>
+                        <span class="metric-val" id="diag-runtime">--</span>
+                    </div>
+                    <div class="metric-row">
+                        <span class="metric-lbl">Peak Search Memory:</span>
+                        <span class="metric-val" id="diag-memory">--</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Middle Column (Grid Visualizer & Controls) -->
+            <section class="visualizer-panel">
+                <div class="grid-card glass-card">
+                    <div class="card-header justify-between">
+                        <div class="flex items-center gap-2">
+                            <i class="fa-solid fa-grid-2 header-icon text-teal"></i>
+                            <h2>Farm Field Telemetry</h2>
+                        </div>
+                        <div class="legend flex gap-3 text-xs">
+                            <span class="legend-item"><span class="legend-dot start"></span>Start</span>
+                            <span class="legend-item"><span class="legend-dot goal"></span>Goal</span>
+                            <span class="legend-item"><span class="legend-dot robot"></span>Robot</span>
+                            <span class="legend-item"><span class="legend-dot obstacle"></span>Obstacle</span>
+                            <span class="legend-item"><span class="legend-dot hazard"></span>Hazard (D)</span>
+                        </div>
+                    </div>
+                    
+                    <!-- 10x10 Farm Grid -->
+                    <div class="grid-container" id="farm-grid">
+                        {% for y in range(10) %}
+                            {% for x in range(10) %}
+                                <div class="grid-cell" id="cell-{{x}}-{{y}}" data-x="{{x}}" data-y="{{y}}">
+                                    <span class="cell-coords">{{x}},{{y}}</span>
+                                    <div class="cell-content"></div>
+                                </div>
+                            {% endfor %}
+                        {% endfor %}
+                    </div>
+
+                    <!-- Step-by-Step Simulation Player -->
+                    <div class="sim-player glass-subcard">
+                        <div class="player-controls">
+                            <button class="player-btn" id="btn-prev" onclick="prevStep()" disabled title="Previous Step">
+                                <i class="fa-solid fa-backward-step"></i>
+                            </button>
+                            <button class="player-btn play-btn" id="btn-play" onclick="togglePlay()" disabled title="Play Simulation">
+                                <i class="fa-solid fa-play" id="play-icon"></i>
+                            </button>
+                            <button class="player-btn" id="btn-next" onclick="nextStep()" disabled title="Next Step">
+                                <i class="fa-solid fa-forward-step"></i>
+                            </button>
+                            <div class="player-slider-container">
+                                <input type="range" id="sim-slider" min="0" max="0" value="0" oninput="scrubSlider(this.value)" disabled>
+                                <span class="step-counter" id="step-label">Step 0 / 0</span>
+                            </div>
+                        </div>
+                        <div class="live-decision-ticker">
+                            <div class="ticker-header">
+                                <i class="fa-solid fa-brain text-accent"></i>
+                                <h4>Real-Time Logic Decision</h4>
+                            </div>
+                            <p class="ticker-content" id="decision-ticker">Select an algorithm to begin live simulation telemetry.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Right Column (Resource and Action Reports) -->
+            <section class="reports-panel flex-column gap-4">
+                
+                <!-- Task Report Card -->
+                <div class="report-card glass-card">
+                    <div class="card-header">
+                        <i class="fa-solid fa-list-check header-icon text-green"></i>
+                        <h2>Task Audit Report</h2>
+                    </div>
+                    <div class="task-stats">
+                        <div class="task-stat-item green-accent">
+                            <div class="icon-wrap"><i class="fa-solid fa-droplet"></i></div>
+                            <div class="stat-info">
+                                <span class="stat-title">Irrigations</span>
+                                <span class="stat-number" id="task-irrigations">0</span>
+                            </div>
+                        </div>
+                        <div class="task-stat-item gold-accent">
+                            <div class="icon-wrap"><i class="fa-solid fa-wheat-awn"></i></div>
+                            <div class="stat-info">
+                                <span class="stat-title">Seeds Planted</span>
+                                <span class="stat-number" id="task-seeds">0</span>
+                            </div>
+                        </div>
+                        <div class="task-stat-item red-accent">
+                            <div class="icon-wrap"><i class="fa-solid fa-spray-can-sparkles"></i></div>
+                            <div class="stat-info">
+                                <span class="stat-title">Pest Sprays</span>
+                                <span class="stat-number" id="task-sprays">0</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Resource & Score Card -->
+                <div class="report-card glass-card">
+                    <div class="card-header">
+                        <i class="fa-solid fa-bolt header-icon text-accent"></i>
+                        <h2>Resource Accounting</h2>
+                    </div>
+                    <div class="resource-meters">
+                        <div class="meter-item">
+                            <div class="meter-label">
+                                <span>Water Spent</span>
+                                <span id="res-water">0.0 L</span>
+                            </div>
+                            <div class="meter-bar-container"><div class="meter-fill water" id="fill-water" style="width: 0%"></div></div>
+                        </div>
+                        <div class="meter-item">
+                            <div class="meter-label">
+                                <span>Energy Consumed</span>
+                                <span id="res-energy">0.0 Wh</span>
+                            </div>
+                            <div class="meter-bar-container"><div class="meter-fill energy" id="fill-energy" style="width: 0%"></div></div>
+                        </div>
+                        <div class="meter-item">
+                            <div class="meter-label">
+                                <span>Pesticide Spent</span>
+                                <span id="res-pesticide">0.0 ml</span>
+                            </div>
+                            <div class="meter-bar-container"><div class="meter-fill pesticide" id="fill-pesticide" style="width: 0%"></div></div>
+                        </div>
+                        <div class="meter-item">
+                            <div class="meter-label">
+                                <span>Total Steps Taken</span>
+                                <span id="res-steps">0 steps</span>
+                            </div>
+                        </div>
+                        <div class="meter-item">
+                            <div class="meter-label">
+                                <span>Obstacle Collisions</span>
+                                <span class="text-neon-red" id="res-collisions">0</span>
+                            </div>
+                        </div>
+                        <hr class="card-divider">
+                        <div class="score-summary">
+                            <div class="score-title">
+                                <span>Utility Score Evaluation</span>
+                                <i class="fa-solid fa-circle-info" title="Utility = CropHealthBonus - WaterCost - EnergyCost - TimeCost - CollisionPenalty"></i>
+                            </div>
+                            <span class="score-value text-neon-teal" id="res-utility">0.00</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Explainability / Constraint Diagnostics -->
+                <div class="report-card glass-card flex-grow">
+                    <div class="card-header">
+                        <i class="fa-solid fa-quote-left header-icon text-cyan"></i>
+                        <h2>AI Solver Explainability</h2>
+                    </div>
+                    <div class="explainability-body">
+                        <div class="diagnostics-log" id="explainability-box">
+                            No algorithm deployed. Select an execution engine from the left panel to trigger logic reports and constraint satisfaction checks.
+                        </div>
+                    </div>
+                </div>
+                
+            </section>
+
+        </main>
+    </div>
+
+    <!-- UI Interaction Scripts -->
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
